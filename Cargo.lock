@@ -43,7 +43,7 @@ dependencies = [
 [[package]]
 name = "alloy-consensus"
 version = "2.6.1"
-source = "git+https://github.com/Rimeeeeee/alloy?rev=853c61fc0abd365ce98fe50fbfd54412db0b308d#853c61fc0abd365ce98fe50fbfd54412db0b308d"
+source = "git+https://github.com/Rimeeeeee/alloy?rev=099f9349a76dbd9c15a4817fe185e76bd2477071#099f9349a76dbd9c15a4817fe185e76bd2477071"
 dependencies = [
  "alloy-eips",
  "alloy-primitives 1.7.3 (registry+https://github.com/rust-lang/crates.io-index)",
@@ -70,7 +70,7 @@ dependencies = [
 [[package]]
 name = "alloy-consensus-any"
 version = "2.6.1"
-source = "git+https://github.com/Rimeeeeee/alloy?rev=853c61fc0abd365ce98fe50fbfd54412db0b308d#853c61fc0abd365ce98fe50fbfd54412db0b308d"
+source = "git+https://github.com/Rimeeeeee/alloy?rev=099f9349a76dbd9c15a4817fe185e76bd2477071#099f9349a76dbd9c15a4817fe185e76bd2477071"
 dependencies = [
  "alloy-consensus",
  "alloy-eips",
@@ -129,7 +129,7 @@ dependencies = [
 [[package]]
 name = "alloy-eip7928"
 version = "0.4.13"
-source = "git+https://github.com/Rimeeeeee/eips?rev=6f065a69c5fa18dd7b4d7566dbf8997eb0da0cd2#6f065a69c5fa18dd7b4d7566dbf8997eb0da0cd2"
+source = "git+https://github.com/Rimeeeeee/eips?rev=b4416bcd351dc9053b49f92e03b5ca90c75af630#b4416bcd351dc9053b49f92e03b5ca90c75af630"
 dependencies = [
  "alloy-primitives 1.7.3 (registry+https://github.com/rust-lang/crates.io-index)",
  "alloy-rlp",
@@ -143,7 +143,7 @@ dependencies = [
 [[package]]
 name = "alloy-eip8141"
 version = "0.2.0"
-source = "git+https://github.com/Rimeeeeee/eips?rev=6f065a69c5fa18dd7b4d7566dbf8997eb0da0cd2#6f065a69c5fa18dd7b4d7566dbf8997eb0da0cd2"
+source = "git+https://github.com/Rimeeeeee/eips?rev=b4416bcd351dc9053b49f92e03b5ca90c75af630#b4416bcd351dc9053b49f92e03b5ca90c75af630"
 dependencies = [
  "alloy-primitives 1.7.3 (registry+https://github.com/rust-lang/crates.io-index)",
  "alloy-rlp",
@@ -156,7 +156,7 @@ dependencies = [
 [[package]]
 name = "alloy-eips"
 version = "2.6.1"
-source = "git+https://github.com/Rimeeeeee/alloy?rev=853c61fc0abd365ce98fe50fbfd54412db0b308d#853c61fc0abd365ce98fe50fbfd54412db0b308d"
+source = "git+https://github.com/Rimeeeeee/alloy?rev=099f9349a76dbd9c15a4817fe185e76bd2477071#099f9349a76dbd9c15a4817fe185e76bd2477071"
 dependencies = [
  "alloy-eip2124",
  "alloy-eip2930",
@@ -181,7 +181,7 @@ dependencies = [
 [[package]]
 name = "alloy-genesis"
 version = "2.6.1"
-source = "git+https://github.com/Rimeeeeee/alloy?rev=853c61fc0abd365ce98fe50fbfd54412db0b308d#853c61fc0abd365ce98fe50fbfd54412db0b308d"
+source = "git+https://github.com/Rimeeeeee/alloy?rev=099f9349a76dbd9c15a4817fe185e76bd2477071#099f9349a76dbd9c15a4817fe185e76bd2477071"
 dependencies = [
  "alloy-eips",
  "alloy-primitives 1.7.3 (registry+https://github.com/rust-lang/crates.io-index)",
@@ -221,7 +221,7 @@ dependencies = [
 [[package]]
 name = "alloy-json-rpc"
 version = "2.6.1"
-source = "git+https://github.com/Rimeeeeee/alloy?rev=853c61fc0abd365ce98fe50fbfd54412db0b308d#853c61fc0abd365ce98fe50fbfd54412db0b308d"
+source = "git+https://github.com/Rimeeeeee/alloy?rev=099f9349a76dbd9c15a4817fe185e76bd2477071#099f9349a76dbd9c15a4817fe185e76bd2477071"
 dependencies = [
  "alloy-primitives 1.7.3 (registry+https://github.com/rust-lang/crates.io-index)",
  "alloy-sol-types",
@@ -235,7 +235,7 @@ dependencies = [
 [[package]]
 name = "alloy-network"
 version = "2.6.1"
-source = "git+https://github.com/Rimeeeeee/alloy?rev=853c61fc0abd365ce98fe50fbfd54412db0b308d#853c61fc0abd365ce98fe50fbfd54412db0b308d"
+source = "git+https://github.com/Rimeeeeee/alloy?rev=099f9349a76dbd9c15a4817fe185e76bd2477071#099f9349a76dbd9c15a4817fe185e76bd2477071"
 dependencies = [
  "alloy-consensus",
  "alloy-consensus-any",
@@ -260,7 +260,7 @@ dependencies = [
 [[package]]
 name = "alloy-network-primitives"
 version = "2.6.1"
-source = "git+https://github.com/Rimeeeeee/alloy?rev=853c61fc0abd365ce98fe50fbfd54412db0b308d#853c61fc0abd365ce98fe50fbfd54412db0b308d"
+source = "git+https://github.com/Rimeeeeee/alloy?rev=099f9349a76dbd9c15a4817fe185e76bd2477071#099f9349a76dbd9c15a4817fe185e76bd2477071"
 dependencies = [
  "alloy-consensus",
  "alloy-eips",
@@ -326,7 +326,7 @@ dependencies = [
 [[package]]
 name = "alloy-rpc-types-any"
 version = "2.6.1"
-source = "git+https://github.com/Rimeeeeee/alloy?rev=853c61fc0abd365ce98fe50fbfd54412db0b308d#853c61fc0abd365ce98fe50fbfd54412db0b308d"
+source = "git+https://github.com/Rimeeeeee/alloy?rev=099f9349a76dbd9c15a4817fe185e76bd2477071#099f9349a76dbd9c15a4817fe185e76bd2477071"
 dependencies = [
  "alloy-consensus-any",
  "alloy-network-primitives",
@@ -340,7 +340,7 @@ dependencies = [
 [[package]]
 name = "alloy-rpc-types-eth"
 version = "2.6.1"
-source = "git+https://github.com/Rimeeeeee/alloy?rev=853c61fc0abd365ce98fe50fbfd54412db0b308d#853c61fc0abd365ce98fe50fbfd54412db0b308d"
+source = "git+https://github.com/Rimeeeeee/alloy?rev=099f9349a76dbd9c15a4817fe185e76bd2477071#099f9349a76dbd9c15a4817fe185e76bd2477071"
 dependencies = [
  "alloy-consensus",
  "alloy-consensus-any",
@@ -362,7 +362,7 @@ dependencies = [
 [[package]]
 name = "alloy-serde"
 version = "2.6.1"
-source = "git+https://github.com/Rimeeeeee/alloy?rev=853c61fc0abd365ce98fe50fbfd54412db0b308d#853c61fc0abd365ce98fe50fbfd54412db0b308d"
+source = "git+https://github.com/Rimeeeeee/alloy?rev=099f9349a76dbd9c15a4817fe185e76bd2477071#099f9349a76dbd9c15a4817fe185e76bd2477071"
 dependencies = [
  "alloy-primitives 1.7.3 (registry+https://github.com/rust-lang/crates.io-index)",
  "arbitrary",
@@ -373,7 +373,7 @@ dependencies = [
 [[package]]
 name = "alloy-signer"
 version = "2.6.1"
-source = "git+https://github.com/Rimeeeeee/alloy?rev=853c61fc0abd365ce98fe50fbfd54412db0b308d#853c61fc0abd365ce98fe50fbfd54412db0b308d"
+source = "git+https://github.com/Rimeeeeee/alloy?rev=099f9349a76dbd9c15a4817fe185e76bd2477071#099f9349a76dbd9c15a4817fe185e76bd2477071"
 dependencies = [
  "alloy-primitives 1.7.3 (registry+https://github.com/rust-lang/crates.io-index)",
  "async-trait",
@@ -478,7 +478,7 @@ dependencies = [
 [[package]]
 name = "alloy-tx-macros"
 version = "2.6.1"
-source = "git+https://github.com/Rimeeeeee/alloy?rev=853c61fc0abd365ce98fe50fbfd54412db0b308d#853c61fc0abd365ce98fe50fbfd54412db0b308d"
+source = "git+https://github.com/Rimeeeeee/alloy?rev=099f9349a76dbd9c15a4817fe185e76bd2477071#099f9349a76dbd9c15a4817fe185e76bd2477071"
 dependencies = [
  "darling 0.24.1",
  "proc-macro2",
@@ -1845,7 +1845,7 @@ dependencies = [
 [[package]]
 name = "evm2"
 version = "0.1.0"
-source = "git+https://github.com/Rimeeeeee/evm2?rev=b75ee09ef470fa0dd589b1fc55426763d9eb9c9c#b75ee09ef470fa0dd589b1fc55426763d9eb9c9c"
+source = "git+https://github.com/Rimeeeeee/evm2?rev=f35240426b9d305ed84dbb80bc4fae8c5fd96c2d#f35240426b9d305ed84dbb80bc4fae8c5fd96c2d"
 dependencies = [
  "lean-sphincs",
  "alloy-consensus",
@@ -1884,7 +1884,7 @@ dependencies = [
 [[package]]
 name = "evm2-macros"
 version = "0.1.0"
-source = "git+https://github.com/Rimeeeeee/evm2?rev=b75ee09ef470fa0dd589b1fc55426763d9eb9c9c#b75ee09ef470fa0dd589b1fc55426763d9eb9c9c"
+source = "git+https://github.com/Rimeeeeee/evm2?rev=f35240426b9d305ed84dbb80bc4fae8c5fd96c2d#f35240426b9d305ed84dbb80bc4fae8c5fd96c2d"
 dependencies = [
  "proc-macro2",
  "quote",
