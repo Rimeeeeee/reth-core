@@ -51,35 +51,7 @@ impl<T: Compact> Compact for AlloyEthereumReceipt<T> {
     where
         B: bytes::BufMut + AsMut<[u8]>,
     {
-        let mut flags = ReceiptFlags::default();
-        let mut buffer = bytes::BytesMut::new();
-
-        let tx_type_len = self.tx_type.to_compact(&mut buffer);
-        flags.set_tx_type_len(tx_type_len as u8);
-        let success_len = self.success.to_compact(&mut buffer);
-        flags.set_success_len(success_len as u8);
-        let cumulative_gas_used_len = self.cumulative_gas_used.to_compact(&mut buffer);
-        flags.set_cumulative_gas_used_len(cumulative_gas_used_len as u8);
-        self.logs.to_compact(&mut buffer);
-
-        let zstd = buffer.len() > 7;
-        if zstd {
-            flags.set___zstd(1);
-        }
-
-        let flags = flags.into_bytes();
-        buf.put_slice(&flags);
-        if zstd {
-            reth_zstd_compressors::with_receipt_compressor(|compressor| {
-                let compressed = compressor.compress(&buffer).expect("Failed to compress.");
-                buf.put(compressed.as_slice());
-                flags.len() + compressed.len()
-            })
-        } else {
-            let len = flags.len() + buffer.len();
-            buf.put(buffer);
-            len
-        }
+        encode_standard(&self.tx_type, self.success, self.cumulative_gas_used, &self.logs, buf)
     }
 
     fn from_compact(buf: &[u8], _len: usize) -> (Self, &[u8]) {
@@ -113,12 +85,18 @@ impl Compact for AlloyReceiptEnvelope {
         B: BufMut + AsMut<[u8]>,
     {
         match self {
-            Self::Legacy(receipt) => standard(TxType::Legacy, &receipt.receipt).to_compact(buf),
-            Self::Eip2930(receipt) => standard(TxType::Eip2930, &receipt.receipt).to_compact(buf),
-            Self::Eip1559(receipt) => standard(TxType::Eip1559, &receipt.receipt).to_compact(buf),
-            Self::Eip4844(receipt) => standard(TxType::Eip4844, &receipt.receipt).to_compact(buf),
-            Self::Eip7702(receipt) => standard(TxType::Eip7702, &receipt.receipt).to_compact(buf),
             Self::Eip8141(receipt) => receipt.to_compact(buf),
+            Self::Legacy(receipt) |
+            Self::Eip2930(receipt) |
+            Self::Eip1559(receipt) |
+            Self::Eip4844(receipt) |
+            Self::Eip7702(receipt) => encode_standard(
+                &self.tx_type(),
+                receipt.receipt.status.coerce_status(),
+                receipt.receipt.cumulative_gas_used,
+                &receipt.receipt.logs,
+                buf,
+            ),
         }
     }
 
@@ -161,12 +139,35 @@ impl Compact for FrameReceiptEnvelope {
     }
 }
 
-fn standard(tx_type: TxType, receipt: &alloy_consensus::Receipt) -> AlloyEthereumReceipt {
-    AlloyEthereumReceipt {
-        tx_type,
-        success: receipt.status.coerce_status(),
-        cumulative_gas_used: receipt.cumulative_gas_used,
-        logs: receipt.logs.clone(),
+fn encode_standard<T: Compact, B: BufMut + AsMut<[u8]>>(
+    tx_type: &T,
+    success: bool,
+    cumulative_gas_used: u64,
+    logs: &[Log],
+    buf: &mut B,
+) -> usize {
+    let mut flags = ReceiptFlags::default();
+    let mut buffer = bytes::BytesMut::new();
+    flags.set_tx_type_len(tx_type.to_compact(&mut buffer) as u8);
+    flags.set_success_len(success.to_compact(&mut buffer) as u8);
+    flags.set_cumulative_gas_used_len(cumulative_gas_used.to_compact(&mut buffer) as u8);
+    logs.to_compact(&mut buffer);
+    let zstd = buffer.len() > 7;
+    if zstd {
+        flags.set___zstd(1);
+    }
+    let flags = flags.into_bytes();
+    buf.put_slice(&flags);
+    if zstd {
+        reth_zstd_compressors::with_receipt_compressor(|compressor| {
+            let compressed = compressor.compress(&buffer).expect("Failed to compress.");
+            buf.put(compressed.as_slice());
+            flags.len() + compressed.len()
+        })
+    } else {
+        let len = flags.len() + buffer.len();
+        buf.put(buffer);
+        len
     }
 }
 
