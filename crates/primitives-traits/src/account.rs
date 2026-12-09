@@ -652,7 +652,7 @@ mod tests {
 
     #[test]
     fn legacy_bytecode_preserves_invalid_delegation_markers() {
-        for (version, len) in [(0, 22), (0, 24), (1, 23)] {
+        for (version, len) in [(0, 22), (0, 24), (2, 23)] {
             let mut raw = vec![0; len];
             raw[..3].copy_from_slice(&[0xef, 0x01, version]);
             let raw = Bytes::from(raw);

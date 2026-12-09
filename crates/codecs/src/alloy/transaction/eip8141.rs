@@ -46,7 +46,7 @@ impl Compact for TxEip8141 {
 mod tests {
     use super::*;
     use alloy_eips::{
-        eip2718::Decodable2718,
+        eip2718::{Decodable2718, Eip2718Error},
         eip8141::{Frame, FrameLimits, FrameMode},
     };
     use alloy_primitives::{Address, Bytes};
@@ -81,16 +81,25 @@ mod tests {
 
     #[test]
     fn overflowing_frame_budgets_preserve_compact_encoding() {
-        for limits in [
-            vec![
-                FrameLimits { execution: u64::MAX, state: 0 },
-                FrameLimits { execution: 1, state: 0 },
-            ],
-            vec![
-                FrameLimits { execution: 0, state: u64::MAX },
-                FrameLimits { execution: 0, state: 1 },
-            ],
-            vec![FrameLimits { execution: u64::MAX, state: 1 }],
+        for (limits, error) in [
+            (
+                vec![
+                    FrameLimits { execution: u64::MAX, state: 0 },
+                    FrameLimits { execution: 1, state: 0 },
+                ],
+                "invalid EIP-8141 frame format: total execution gas exceeds 64 bits",
+            ),
+            (
+                vec![
+                    FrameLimits { execution: 0, state: u64::MAX },
+                    FrameLimits { execution: 0, state: 1 },
+                ],
+                "invalid EIP-8141 frame format: total state gas exceeds 64 bits",
+            ),
+            (
+                vec![FrameLimits { execution: u64::MAX, state: 1 }],
+                "invalid EIP-8141 frame format: combined execution and state gas exceeds 64 bits",
+            ),
         ] {
             let tx = TxEip8141 {
                 frames: limits
@@ -101,7 +110,12 @@ mod tests {
             };
             let mut compact = Vec::new();
             let len = tx.to_compact(&mut compact);
-            assert!(TxEip8141::decode_2718_exact(&compact).is_err());
+            match TxEip8141::decode_2718_exact(&compact[1..]).unwrap_err() {
+                Eip2718Error::RlpError(alloy_rlp::Error::Custom(actual)) => {
+                    assert_eq!(actual, error)
+                }
+                other => panic!("unexpected network decode error: {other}"),
+            }
             compact.extend_from_slice(&[0xaa, 0xbb]);
             let (decoded, remaining) = TxEip8141::from_compact(&compact, len);
             assert_eq!(decoded, tx);
