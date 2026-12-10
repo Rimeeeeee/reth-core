@@ -43,7 +43,7 @@ dependencies = [
 [[package]]
 name = "alloy-consensus"
 version = "2.8.0"
-source = "git+https://github.com/lean-apple/alloy?rev=7e869e96cb4dba6b7250ada3f74e2b643468d9d8#7e869e96cb4dba6b7250ada3f74e2b643468d9d8"
+source = "git+https://github.com/lean-apple/alloy?rev=9fb0400ee420ebff0df620ee8607a52fb9753734#9fb0400ee420ebff0df620ee8607a52fb9753734"
 dependencies = [
  "alloy-eips",
  "alloy-primitives",
@@ -70,7 +70,7 @@ dependencies = [
 [[package]]
 name = "alloy-consensus-any"
 version = "2.8.0"
-source = "git+https://github.com/lean-apple/alloy?rev=7e869e96cb4dba6b7250ada3f74e2b643468d9d8#7e869e96cb4dba6b7250ada3f74e2b643468d9d8"
+source = "git+https://github.com/lean-apple/alloy?rev=9fb0400ee420ebff0df620ee8607a52fb9753734#9fb0400ee420ebff0df620ee8607a52fb9753734"
 dependencies = [
  "alloy-consensus",
  "alloy-eips",
@@ -156,7 +156,7 @@ dependencies = [
 [[package]]
 name = "alloy-eips"
 version = "2.8.0"
-source = "git+https://github.com/lean-apple/alloy?rev=7e869e96cb4dba6b7250ada3f74e2b643468d9d8#7e869e96cb4dba6b7250ada3f74e2b643468d9d8"
+source = "git+https://github.com/lean-apple/alloy?rev=9fb0400ee420ebff0df620ee8607a52fb9753734#9fb0400ee420ebff0df620ee8607a52fb9753734"
 dependencies = [
  "alloy-eip2124",
  "alloy-eip2930",
@@ -181,7 +181,7 @@ dependencies = [
 [[package]]
 name = "alloy-genesis"
 version = "2.8.0"
-source = "git+https://github.com/lean-apple/alloy?rev=7e869e96cb4dba6b7250ada3f74e2b643468d9d8#7e869e96cb4dba6b7250ada3f74e2b643468d9d8"
+source = "git+https://github.com/lean-apple/alloy?rev=9fb0400ee420ebff0df620ee8607a52fb9753734#9fb0400ee420ebff0df620ee8607a52fb9753734"
 dependencies = [
  "alloy-eips",
  "alloy-primitives",
@@ -221,7 +221,7 @@ dependencies = [
 [[package]]
 name = "alloy-json-rpc"
 version = "2.8.0"
-source = "git+https://github.com/lean-apple/alloy?rev=7e869e96cb4dba6b7250ada3f74e2b643468d9d8#7e869e96cb4dba6b7250ada3f74e2b643468d9d8"
+source = "git+https://github.com/lean-apple/alloy?rev=9fb0400ee420ebff0df620ee8607a52fb9753734#9fb0400ee420ebff0df620ee8607a52fb9753734"
 dependencies = [
  "alloy-primitives",
  "alloy-sol-types",
@@ -235,7 +235,7 @@ dependencies = [
 [[package]]
 name = "alloy-network"
 version = "2.8.0"
-source = "git+https://github.com/lean-apple/alloy?rev=7e869e96cb4dba6b7250ada3f74e2b643468d9d8#7e869e96cb4dba6b7250ada3f74e2b643468d9d8"
+source = "git+https://github.com/lean-apple/alloy?rev=9fb0400ee420ebff0df620ee8607a52fb9753734#9fb0400ee420ebff0df620ee8607a52fb9753734"
 dependencies = [
  "alloy-consensus",
  "alloy-consensus-any",
@@ -260,7 +260,7 @@ dependencies = [
 [[package]]
 name = "alloy-network-primitives"
 version = "2.8.0"
-source = "git+https://github.com/lean-apple/alloy?rev=7e869e96cb4dba6b7250ada3f74e2b643468d9d8#7e869e96cb4dba6b7250ada3f74e2b643468d9d8"
+source = "git+https://github.com/lean-apple/alloy?rev=9fb0400ee420ebff0df620ee8607a52fb9753734#9fb0400ee420ebff0df620ee8607a52fb9753734"
 dependencies = [
  "alloy-consensus",
  "alloy-eips",
@@ -326,7 +326,7 @@ dependencies = [
 [[package]]
 name = "alloy-rpc-types-any"
 version = "2.8.0"
-source = "git+https://github.com/lean-apple/alloy?rev=7e869e96cb4dba6b7250ada3f74e2b643468d9d8#7e869e96cb4dba6b7250ada3f74e2b643468d9d8"
+source = "git+https://github.com/lean-apple/alloy?rev=9fb0400ee420ebff0df620ee8607a52fb9753734#9fb0400ee420ebff0df620ee8607a52fb9753734"
 dependencies = [
  "alloy-consensus-any",
  "alloy-network-primitives",
@@ -340,7 +340,7 @@ dependencies = [
 [[package]]
 name = "alloy-rpc-types-eth"
 version = "2.8.0"
-source = "git+https://github.com/lean-apple/alloy?rev=7e869e96cb4dba6b7250ada3f74e2b643468d9d8#7e869e96cb4dba6b7250ada3f74e2b643468d9d8"
+source = "git+https://github.com/lean-apple/alloy?rev=9fb0400ee420ebff0df620ee8607a52fb9753734#9fb0400ee420ebff0df620ee8607a52fb9753734"
 dependencies = [
  "alloy-consensus",
  "alloy-consensus-any",
@@ -352,7 +352,7 @@ dependencies = [
  "alloy-sol-types",
  "alloy-trie",
  "arbitrary",
- "itertools 0.14.0",
+ "itertools 0.13.0",
  "serde",
  "serde_json",
  "serde_with",
@@ -362,7 +362,7 @@ dependencies = [
 [[package]]
 name = "alloy-serde"
 version = "2.8.0"
-source = "git+https://github.com/lean-apple/alloy?rev=7e869e96cb4dba6b7250ada3f74e2b643468d9d8#7e869e96cb4dba6b7250ada3f74e2b643468d9d8"
+source = "git+https://github.com/lean-apple/alloy?rev=9fb0400ee420ebff0df620ee8607a52fb9753734#9fb0400ee420ebff0df620ee8607a52fb9753734"
 dependencies = [
  "alloy-primitives",
  "arbitrary",
@@ -373,7 +373,7 @@ dependencies = [
 [[package]]
 name = "alloy-signer"
 version = "2.8.0"
-source = "git+https://github.com/lean-apple/alloy?rev=7e869e96cb4dba6b7250ada3f74e2b643468d9d8#7e869e96cb4dba6b7250ada3f74e2b643468d9d8"
+source = "git+https://github.com/lean-apple/alloy?rev=9fb0400ee420ebff0df620ee8607a52fb9753734#9fb0400ee420ebff0df620ee8607a52fb9753734"
 dependencies = [
  "alloy-primitives",
  "async-trait",
@@ -478,7 +478,7 @@ dependencies = [
 [[package]]
 name = "alloy-tx-macros"
 version = "2.8.0"
-source = "git+https://github.com/lean-apple/alloy?rev=7e869e96cb4dba6b7250ada3f74e2b643468d9d8#7e869e96cb4dba6b7250ada3f74e2b643468d9d8"
+source = "git+https://github.com/lean-apple/alloy?rev=9fb0400ee420ebff0df620ee8607a52fb9753734#9fb0400ee420ebff0df620ee8607a52fb9753734"
 dependencies = [
  "darling 0.24.1",
  "proc-macro2",
@@ -1845,7 +1845,7 @@ dependencies = [
 [[package]]
 name = "evm2"
 version = "1.0.0"
-source = "git+https://github.com/lean-apple/evm2?rev=7121181bd78aa6358258c51d7e794bfa29ccd9ba#7121181bd78aa6358258c51d7e794bfa29ccd9ba"
+source = "git+https://github.com/lean-apple/evm2?rev=c710a1de2f4d0653a90d9bc70c14901e905e2b8e#c710a1de2f4d0653a90d9bc70c14901e905e2b8e"
 dependencies = [
  "alloy-consensus",
  "alloy-eip7928",
@@ -1884,7 +1884,7 @@ dependencies = [
 [[package]]
 name = "evm2-macros"
 version = "1.0.0"
-source = "git+https://github.com/lean-apple/evm2?rev=7121181bd78aa6358258c51d7e794bfa29ccd9ba#7121181bd78aa6358258c51d7e794bfa29ccd9ba"
+source = "git+https://github.com/lean-apple/evm2?rev=c710a1de2f4d0653a90d9bc70c14901e905e2b8e#c710a1de2f4d0653a90d9bc70c14901e905e2b8e"
 dependencies = [
  "proc-macro2",
  "quote",
