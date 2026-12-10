@@ -2,11 +2,13 @@
 
 use crate::Compact;
 use alloy_consensus::TxEip8141;
-use alloy_eips::{eip2718::Encodable2718, eip8141::FRAME_TX_TYPE};
-use alloy_rlp::Header;
+use alloy_eips::{
+    eip2718::Encodable2718,
+    eip8141::{FRAME_TX_TYPE, ssz::Ssz},
+};
 
-/// The proof-frame envelope is incompatible with Devnet 2 signature-list records.
-const FRAME_COMPACT_VERSION: u8 = 1;
+/// The SSZ envelope is incompatible with the RLP records of version 1.
+const FRAME_COMPACT_VERSION: u8 = 2;
 
 impl Compact for TxEip8141 {
     fn to_compact<B>(&self, buf: &mut B) -> usize
@@ -31,14 +33,10 @@ impl Compact for TxEip8141 {
         let (&tx_type, payload) =
             encoded.split_first().expect("empty EIP-8141 compact transaction");
         assert_eq!(tx_type, FRAME_TX_TYPE, "invalid EIP-8141 compact transaction type");
-        encoded = payload;
-        let mut fields = Header::decode_bytes(&mut encoded, true)
-            .expect("invalid EIP-8141 compact transaction list");
-        let tx = Self::rlp_decode_fields(&mut fields)
+        // SSZ is not self-delimiting, so the record spans exactly `len` bytes.
+        let tx = Self::ssz_decode(payload)
             .expect("invalid EIP-8141 transaction in compact database encoding");
-        assert!(fields.is_empty(), "trailing EIP-8141 compact transaction fields");
-        let consumed = len - encoded.len();
-        (tx, &buf[consumed..])
+        (tx, &buf[len..])
     }
 }
 
@@ -46,7 +44,7 @@ impl Compact for TxEip8141 {
 mod tests {
     use super::*;
     use alloy_eips::{
-        eip2718::{Decodable2718, Eip2718Error},
+        eip2718::Decodable2718,
         eip8141::{Frame, FrameLimits, FrameMode},
     };
     use alloy_primitives::{Address, Bytes};
@@ -74,9 +72,10 @@ mod tests {
     }
     #[test]
     #[should_panic(expected = "unsupported frame compact encoding version")]
-    fn rejects_devnet_two_records() {
-        let encoded = TxEip8141::default().encoded_2718();
-        TxEip8141::from_compact(&encoded, encoded.len());
+    fn rejects_rlp_records() {
+        let mut record = TxEip8141::default().encoded_2718();
+        record.insert(0, 1);
+        TxEip8141::from_compact(&record, record.len());
     }
 
     #[test]
@@ -110,12 +109,7 @@ mod tests {
             };
             let mut compact = Vec::new();
             let len = tx.to_compact(&mut compact);
-            match TxEip8141::decode_2718_exact(&compact[1..]).unwrap_err() {
-                Eip2718Error::RlpError(alloy_rlp::Error::Custom(actual)) => {
-                    assert_eq!(actual, error)
-                }
-                other => panic!("unexpected network decode error: {other}"),
-            }
+            assert_eq!(TxEip8141::decode_2718_exact(&compact[1..]).unwrap_err().to_string(), error);
             compact.extend_from_slice(&[0xaa, 0xbb]);
             let (decoded, remaining) = TxEip8141::from_compact(&compact, len);
             assert_eq!(decoded, tx);

@@ -6,9 +6,8 @@ use alloy_consensus::{
     EthereumReceipt as AlloyEthereumReceipt, FrameReceiptEnvelope,
     ReceiptEnvelope as AlloyReceiptEnvelope, TxType,
 };
-use alloy_eips::eip8141::FRAME_TX_TYPE;
+use alloy_eips::eip8141::{FRAME_TX_TYPE, FrameReceiptPayload, ssz::Ssz};
 use alloy_primitives::Log;
-use alloy_rlp::{Decodable, Encodable};
 use bytes::{Buf, BufMut};
 use modular_bitfield::prelude::*;
 
@@ -118,13 +117,13 @@ impl Compact for FrameReceiptEnvelope {
     {
         buf.put_u8(EIP8141_COMPACT_IDENTIFIER);
         buf.put_u8(FRAME_TX_TYPE);
-        self.encode(buf);
-        self.length() + 2
+        self.payload().ssz_encode(buf);
+        self.payload().ssz_len() + 2
     }
 
     fn from_compact(buf: &[u8], len: usize) -> (Self, &[u8]) {
         let encoded = buf.get(..len).expect("EIP-8141 compact receipt length exceeds input");
-        let (prefix, mut encoded) = encoded
+        let (prefix, encoded) = encoded
             .split_first_chunk::<2>()
             .expect("EIP-8141 compact receipt is missing its discriminator");
         assert_eq!(
@@ -132,10 +131,9 @@ impl Compact for FrameReceiptEnvelope {
             [EIP8141_COMPACT_IDENTIFIER, FRAME_TX_TYPE],
             "invalid EIP-8141 compact receipt discriminator"
         );
-        let receipt = Self::decode(&mut encoded)
+        let payload = FrameReceiptPayload::ssz_decode(encoded)
             .expect("invalid EIP-8141 receipt in compact database encoding");
-        assert!(encoded.is_empty(), "trailing bytes in EIP-8141 compact receipt");
-        (receipt, &buf[len..])
+        (Self::new(payload), &buf[len..])
     }
 }
 
@@ -338,7 +336,7 @@ mod tests {
 
         let AlloyReceiptEnvelope::Eip8141(frame) = &envelope else { unreachable!() };
         let mut expected = vec![0xff, 0x06];
-        expected.extend(alloy_rlp::encode(frame.payload()));
+        frame.payload().ssz_encode(&mut expected);
         assert_eq!(compact, expected);
         let mut direct = Vec::new();
         assert_eq!(frame.to_compact(&mut direct), len);
