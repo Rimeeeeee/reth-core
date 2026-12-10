@@ -70,10 +70,9 @@ pub trait SignedTransaction:
         self.recover_signer_unchecked()
     }
 
-    /// Calculate transaction hash, eip2728 transaction does not contain rlp header and start with
-    /// tx type.
+    /// Recomputes the identifying transaction hash without using a cached seal.
     fn recalculate_hash(&self) -> B256 {
-        keccak256(self.encoded_2718())
+        self.frame_transaction().map_or_else(|| keccak256(self.encoded_2718()), |tx| tx.tx_hash())
     }
 
     /// Tries to recover signer and return [`Recovered`] by cloning the type.
@@ -211,6 +210,7 @@ mod tests {
         ];
 
         for (transaction, expected) in transactions {
+            assert_eq!(transaction.recalculate_hash(), *transaction.tx_hash());
             assert_eq!(
                 transaction.is_broadcastable_in_full(),
                 expected,
@@ -218,5 +218,9 @@ mod tests {
                 transaction.tx_type()
             );
         }
+        let tx = TxEip8141::default();
+        let hash = tx.tx_hash();
+        let transaction = EthereumTxEnvelope::<TxEip4844>::Eip8141(tx.seal_unchecked(B256::ZERO));
+        assert_eq!(transaction.recalculate_hash(), hash);
     }
 }
