@@ -30,7 +30,7 @@ alloy-signer = { git = "https://github.com/lean-apple/alloy", rev = "7e869e96cb4
 alloy-genesis = { git = "https://github.com/lean-apple/alloy", rev = "7e869e96cb4dba6b7250ada3f74e2b643468d9d8", version = "2.8.0", default-features = false }
 alloy-eip7928 = { version = "0.4.10", default-features = false }
 
-evm2 = { git = "https://github.com/lean-apple/evm2", rev = "e763c8c3b2eb489bfc130381904541a327888e07", default-features = false }
+evm2 = { git = "https://github.com/lean-apple/evm2", rev = "7121181bd78aa6358258c51d7e794bfa29ccd9ba", default-features = false }
 
 # misc
 bytes = { version = "1.11.1", default-features = false }

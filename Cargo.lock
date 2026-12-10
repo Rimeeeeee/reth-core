@@ -352,7 +352,7 @@ dependencies = [
  "alloy-sol-types",
  "alloy-trie",
  "arbitrary",
- "itertools 0.13.0",
+ "itertools 0.14.0",
  "serde",
  "serde_json",
  "serde_with",
@@ -1839,13 +1839,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
 name = "evm2"
 version = "1.0.0"
-source = "git+https://github.com/lean-apple/evm2?rev=e763c8c3b2eb489bfc130381904541a327888e07#e763c8c3b2eb489bfc130381904541a327888e07"
+source = "git+https://github.com/lean-apple/evm2?rev=7121181bd78aa6358258c51d7e794bfa29ccd9ba#7121181bd78aa6358258c51d7e794bfa29ccd9ba"
 dependencies = [
  "alloy-consensus",
  "alloy-eip7928",
@@ -1884,7 +1884,7 @@ dependencies = [
 [[package]]
 name = "evm2-macros"
 version = "1.0.0"
-source = "git+https://github.com/lean-apple/evm2?rev=e763c8c3b2eb489bfc130381904541a327888e07#e763c8c3b2eb489bfc130381904541a327888e07"
+source = "git+https://github.com/lean-apple/evm2?rev=7121181bd78aa6358258c51d7e794bfa29ccd9ba#7121181bd78aa6358258c51d7e794bfa29ccd9ba"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2566,7 +2566,7 @@ version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -3541,7 +3541,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -4085,7 +4085,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
