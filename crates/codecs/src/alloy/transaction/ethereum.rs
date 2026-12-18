@@ -1,10 +1,13 @@
 use crate::{Compact, Vec};
 use alloy_consensus::{
     transaction::RlpEcdsaEncodableTx, EthereumTxEnvelope, Signed, Transaction, TxEip1559,
-    TxEip2930, TxEip7702, TxLegacy, TxType,
+    TxEip2930, TxEip7702, TxEip8141, TxLegacy, TxType,
 };
-use alloy_primitives::Signature;
+use alloy_primitives::{Sealable, Signature, U256};
 use bytes::{Buf, BufMut};
+
+/// Compact envelope marker for transactions without an outer ECDSA signature.
+const UNSIGNED_TRANSACTION_IDENTIFIER: u8 = u8::MAX;
 
 /// A trait for extracting transaction without type and signature and serializing it using
 /// [`Compact`] encoding.
@@ -53,6 +56,7 @@ impl<Eip4844: Compact + Transaction> ToTxCompact for EthereumTxEnvelope<Eip4844>
             Self::Eip1559(tx) => tx.tx().to_compact(buf),
             Self::Eip4844(tx) => tx.tx().to_compact(buf),
             Self::Eip7702(tx) => tx.tx().to_compact(buf),
+            Self::Eip8141(tx) => tx.inner().to_compact(buf),
         };
     }
 }
@@ -87,28 +91,41 @@ impl<Eip4844: Compact + Transaction> FromTxCompact for EthereumTxEnvelope<Eip484
                 let tx = Signed::new_unhashed(tx, signature);
                 (Self::Eip7702(tx), buf)
             }
+            TxType::Eip8141 => {
+                let (tx, buf) = TxEip8141::from_compact(buf, buf.len());
+                (Self::Eip8141(tx.seal_slow()), buf)
+            }
         }
     }
 }
 
 /// A trait for types convertible from a compact transaction type.
 pub trait Envelope: FromTxCompact<TxType: Compact> {
-    ///Returns the signature
-    fn signature(&self) -> &Signature;
+    /// Returns the outer signature, or `None` for frame transactions.
+    fn signature(&self) -> Option<&Signature>;
 
     ///Returns the tx type
     fn tx_type(&self) -> Self::TxType;
+
+    /// Returns whether this transaction has no outer ECDSA signature.
+    fn is_unsigned(&self) -> bool {
+        self.signature().is_none()
+    }
 }
 
 impl<Eip4844: Compact + Transaction + RlpEcdsaEncodableTx> Envelope
     for EthereumTxEnvelope<Eip4844>
 {
-    fn signature(&self) -> &Signature {
+    fn signature(&self) -> Option<&Signature> {
         Self::signature(self)
     }
 
     fn tx_type(&self) -> Self::TxType {
         Self::tx_type(self)
+    }
+
+    fn is_unsigned(&self) -> bool {
+        self.is_eip8141()
     }
 }
 
@@ -135,11 +152,23 @@ impl<T: Envelope + ToTxCompact + Transaction + Send + Sync> CompactEnvelope for 
     {
         let start = buf.as_mut().len();
 
+        let Some(signature) = self.signature() else {
+            buf.put_u8(UNSIGNED_TRANSACTION_IDENTIFIER);
+            let tx_bits = self.tx_type().to_compact(buf);
+            assert_eq!(
+                tx_bits,
+                crate::txtype::COMPACT_EXTENDED_IDENTIFIER_FLAG,
+                "unsigned transaction type must use the extended compact identifier"
+            );
+            self.to_tx_compact(buf);
+            return buf.as_mut().len() - start
+        };
+
         // Placeholder for bitflags.
         // The first byte uses 4 bits as flags: IsCompressed[1bit], TxType[2bits], Signature[1bit]
         buf.put_u8(0);
 
-        let sig_bit = self.signature().to_compact(buf) as u8;
+        let sig_bit = signature.to_compact(buf) as u8;
         let zstd_bit = self.input().len() >= 32;
 
         let tx_bits = if zstd_bit {
@@ -171,6 +200,14 @@ impl<T: Envelope + ToTxCompact + Transaction + Send + Sync> CompactEnvelope for 
         // Decode only this envelope's `len` bytes and return everything after it.
         let (mut buf, rest) = buf.split_at(len);
         let flags = buf.get_u8() as usize;
+
+        if flags == UNSIGNED_TRANSACTION_IDENTIFIER as usize {
+            let (tx_type, buf) =
+                T::TxType::from_compact(buf, crate::txtype::COMPACT_EXTENDED_IDENTIFIER_FLAG);
+            let placeholder_signature = Signature::new(U256::ZERO, U256::ZERO, false);
+            let (tx, _) = Self::from_tx_compact(buf, tx_type, placeholder_signature);
+            return (tx, rest)
+        }
 
         let sig_bit = flags & 1;
         let tx_bits = (flags & 0b110) >> 1;
@@ -210,9 +247,36 @@ impl<Eip4844: Compact + RlpEcdsaEncodableTx + Transaction + Send + Sync> Compact
 
 #[cfg(test)]
 mod tests {
-    use crate::Compact;
-    use alloy_consensus::{EthereumTxEnvelope, Signed, TxEip4844, TxLegacy};
-    use alloy_primitives::{hex, Bytes, Signature, U256};
+    use super::*;
+    use alloy_consensus::{Signed, TxEip4844, TxEip8141, TxLegacy};
+    use alloy_primitives::{hex, Address, Bytes, Signature, U256};
+
+    #[test]
+    fn unsigned_frame_envelope_roundtrip() {
+        let tx: EthereumTxEnvelope<TxEip4844> = EthereumTxEnvelope::Eip8141(
+            TxEip8141 {
+                chain_id: 1,
+                nonce: 7,
+                sender: Address::repeat_byte(0x11),
+                ..Default::default()
+            }
+            .seal_slow(),
+        );
+        let mut compact = Vec::new();
+
+        let len = Compact::to_compact(&tx, &mut compact);
+        let (decoded, remaining) =
+            <EthereumTxEnvelope<TxEip4844> as Compact>::from_compact(&compact, len);
+
+        assert_eq!(compact.first(), Some(&UNSIGNED_TRANSACTION_IDENTIFIER));
+        assert_eq!(decoded, tx);
+        assert!(remaining.is_empty());
+        compact.extend_from_slice(&[0xaa, 0xbb]);
+        let (decoded, remaining) =
+            <EthereumTxEnvelope<TxEip4844> as Compact>::from_compact(&compact, len);
+        assert_eq!(decoded, tx);
+        assert_eq!(remaining, &[0xaa, 0xbb]);
+    }
 
     type Envelope = EthereumTxEnvelope<TxEip4844>;
 
@@ -243,18 +307,18 @@ mod tests {
             assert_eq!(fixture[0] >> 3, (input_len >= 32) as u8, "zstd flag");
 
             let mut buf = Vec::new();
-            let len = tx.to_compact(&mut buf);
+            let len = Compact::to_compact(&tx, &mut buf);
             assert_eq!(buf, fixture, "encoding changed");
             assert_eq!(len, buf.len(), "to_compact must return bytes written");
 
-            let (decoded, rest) = Envelope::from_compact(&fixture, fixture.len());
+            let (decoded, rest) = <Envelope as Compact>::from_compact(&fixture, fixture.len());
             assert_eq!(decoded, tx);
             assert!(rest.is_empty());
 
             // Followed by trailing bytes: consume exactly `len` and return the rest.
             let mut trailing = fixture.clone();
             trailing.extend_from_slice(&[0xde, 0xad]);
-            let (decoded, rest) = Envelope::from_compact(&trailing, len);
+            let (decoded, rest) = <Envelope as Compact>::from_compact(&trailing, len);
             assert_eq!(decoded, tx);
             assert_eq!(rest, &[0xde, 0xad]);
 
