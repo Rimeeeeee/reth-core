@@ -65,7 +65,7 @@ impl SignableTxRequest<EthereumTxEnvelope<TxEip4844>> for TransactionRequest {
                         "the node signer only generates secp256k1 witnesses",
                     ));
                 }
-                if claim.key != signer.address().into_word().as_slice() || claim.msg != &[0; 32] {
+                if claim.key != signer.address().into_word().as_slice() || claim.msg != [0; 32] {
                     return Err(SignTxRequestError::UnsupportedFrameProof(
                         "secp256k1 placeholders must use the signing account and canonical message",
                     ));
