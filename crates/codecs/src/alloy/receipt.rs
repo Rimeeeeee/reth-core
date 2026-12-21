@@ -1,11 +1,23 @@
-//! Compact implementation for [`AlloyEthereumReceipt`]
+//! Compact implementations for Alloy receipt types.
 
 use crate::Compact;
 use alloc::vec::Vec;
-use alloy_consensus::EthereumReceipt as AlloyEthereumReceipt;
+use alloy_consensus::{
+    EthereumReceipt as AlloyEthereumReceipt, FrameReceiptEnvelope,
+    ReceiptEnvelope as AlloyReceiptEnvelope, TxType,
+};
+use alloy_eips::eip8141::FRAME_TX_TYPE;
 use alloy_primitives::Log;
-use bytes::Buf;
+use alloy_rlp::{Decodable, Encodable};
+use bytes::{Buf, BufMut};
 use modular_bitfield::prelude::*;
+
+/// Discriminator for the EIP-8141 receipt envelope compact encoding.
+///
+/// `0xff` is not a valid [`ReceiptFlags`] value: it would require a three-byte transaction type
+/// and a fifteen-byte `u64`. Existing receipt encodings can therefore continue using their
+/// unchanged compact representation.
+const EIP8141_COMPACT_IDENTIFIER: u8 = u8::MAX;
 
 #[allow(non_snake_case)]
 mod flags {
@@ -39,35 +51,7 @@ impl<T: Compact> Compact for AlloyEthereumReceipt<T> {
     where
         B: bytes::BufMut + AsMut<[u8]>,
     {
-        let mut flags = ReceiptFlags::default();
-        let mut buffer = bytes::BytesMut::new();
-
-        let tx_type_len = self.tx_type.to_compact(&mut buffer);
-        flags.set_tx_type_len(tx_type_len as u8);
-        let success_len = self.success.to_compact(&mut buffer);
-        flags.set_success_len(success_len as u8);
-        let cumulative_gas_used_len = self.cumulative_gas_used.to_compact(&mut buffer);
-        flags.set_cumulative_gas_used_len(cumulative_gas_used_len as u8);
-        self.logs.to_compact(&mut buffer);
-
-        let zstd = buffer.len() > 7;
-        if zstd {
-            flags.set___zstd(1);
-        }
-
-        let flags = flags.into_bytes();
-        buf.put_slice(&flags);
-        if zstd {
-            reth_zstd_compressors::with_receipt_compressor(|compressor| {
-                let compressed = compressor.compress(&buffer).expect("Failed to compress.");
-                buf.put(compressed.as_slice());
-                flags.len() + compressed.len()
-            })
-        } else {
-            let len = flags.len() + buffer.len();
-            buf.put(buffer);
-            len
-        }
+        encode_standard(&self.tx_type, self.success, self.cumulative_gas_used, &self.logs, buf)
     }
 
     fn from_compact(buf: &[u8], _len: usize) -> (Self, &[u8]) {
@@ -95,10 +79,103 @@ impl<T: Compact> Compact for AlloyEthereumReceipt<T> {
     }
 }
 
+impl Compact for AlloyReceiptEnvelope {
+    fn to_compact<B>(&self, buf: &mut B) -> usize
+    where
+        B: BufMut + AsMut<[u8]>,
+    {
+        match self {
+            Self::Eip8141(receipt) => receipt.to_compact(buf),
+            Self::Legacy(receipt) |
+            Self::Eip2930(receipt) |
+            Self::Eip1559(receipt) |
+            Self::Eip4844(receipt) |
+            Self::Eip7702(receipt) => encode_standard(
+                &self.tx_type(),
+                receipt.receipt.status.coerce_status(),
+                receipt.receipt.cumulative_gas_used,
+                &receipt.receipt.logs,
+                buf,
+            ),
+        }
+    }
+
+    fn from_compact(buf: &[u8], len: usize) -> (Self, &[u8]) {
+        if buf.first() == Some(&EIP8141_COMPACT_IDENTIFIER) {
+            let (receipt, buf) = FrameReceiptEnvelope::from_compact(buf, len);
+            return (Self::Eip8141(receipt), buf)
+        }
+
+        let (receipt, buf) = AlloyEthereumReceipt::<TxType>::from_compact(buf, len);
+        (Self::try_from(receipt).expect("standard receipt conversion cannot fail"), buf)
+    }
+}
+
+impl Compact for FrameReceiptEnvelope {
+    fn to_compact<B>(&self, buf: &mut B) -> usize
+    where
+        B: BufMut + AsMut<[u8]>,
+    {
+        buf.put_u8(EIP8141_COMPACT_IDENTIFIER);
+        buf.put_u8(FRAME_TX_TYPE);
+        self.encode(buf);
+        self.length() + 2
+    }
+
+    fn from_compact(buf: &[u8], len: usize) -> (Self, &[u8]) {
+        let encoded = buf.get(..len).expect("EIP-8141 compact receipt length exceeds input");
+        let (prefix, mut encoded) = encoded
+            .split_first_chunk::<2>()
+            .expect("EIP-8141 compact receipt is missing its discriminator");
+        assert_eq!(
+            *prefix,
+            [EIP8141_COMPACT_IDENTIFIER, FRAME_TX_TYPE],
+            "invalid EIP-8141 compact receipt discriminator"
+        );
+        let receipt = Self::decode(&mut encoded)
+            .expect("invalid EIP-8141 receipt in compact database encoding");
+        assert!(encoded.is_empty(), "trailing bytes in EIP-8141 compact receipt");
+        (receipt, &buf[len..])
+    }
+}
+
+fn encode_standard<T: Compact, B: BufMut + AsMut<[u8]>>(
+    tx_type: &T,
+    success: bool,
+    cumulative_gas_used: u64,
+    logs: &[Log],
+    buf: &mut B,
+) -> usize {
+    let mut flags = ReceiptFlags::default();
+    let mut buffer = bytes::BytesMut::new();
+    flags.set_tx_type_len(tx_type.to_compact(&mut buffer) as u8);
+    flags.set_success_len(success.to_compact(&mut buffer) as u8);
+    flags.set_cumulative_gas_used_len(cumulative_gas_used.to_compact(&mut buffer) as u8);
+    logs.to_compact(&mut buffer);
+    let zstd = buffer.len() > 7;
+    if zstd {
+        flags.set___zstd(1);
+    }
+    let flags = flags.into_bytes();
+    buf.put_slice(&flags);
+    if zstd {
+        reth_zstd_compressors::with_receipt_compressor(|compressor| {
+            let compressed = compressor.compress(&buffer).expect("Failed to compress.");
+            buf.put(compressed.as_slice());
+            flags.len() + compressed.len()
+        })
+    } else {
+        let len = flags.len() + buffer.len();
+        buf.put(buffer);
+        len
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use alloy_consensus::TxType;
+    use alloy_eips::eip8141::{FrameGasUsed, FrameReceipt, FrameReceiptPayload, FrameStatus};
+    use alloy_primitives::Address;
     use proptest::proptest;
     use proptest_arbitrary_interop::arb;
 
@@ -206,5 +283,69 @@ mod tests {
         let (decoded, rest) = Option::<AlloyEthereumReceipt<TxType>>::from_compact(&legacy, 1);
         assert_eq!(decoded, Some(expected));
         assert!(rest.is_empty());
+    }
+
+    #[test]
+    fn non_frame_envelope_preserves_existing_compact_encoding() {
+        let receipt = AlloyEthereumReceipt {
+            tx_type: TxType::Eip1559,
+            success: true,
+            cumulative_gas_used: 21_000,
+            logs: vec![Log::default()],
+        };
+        let envelope = AlloyReceiptEnvelope::try_from(receipt.clone()).unwrap();
+        let mut receipt_buf = Vec::new();
+        let mut envelope_buf = Vec::new();
+
+        let receipt_len = receipt.to_compact(&mut receipt_buf);
+        let envelope_len = envelope.to_compact(&mut envelope_buf);
+        let (decoded, _) = AlloyReceiptEnvelope::from_compact(&envelope_buf, envelope_len);
+
+        assert_eq!(envelope_buf, receipt_buf);
+        assert_eq!(envelope_len, receipt_len);
+        assert_eq!(decoded, envelope);
+    }
+
+    #[test]
+    fn frame_receipt_envelope_roundtrip() {
+        let envelope = AlloyReceiptEnvelope::Eip8141(
+            FrameReceiptPayload {
+                cumulative_gas_used: 42_000,
+                payer: Address::repeat_byte(0x11),
+                frame_receipts: vec![
+                    FrameReceipt {
+                        status: FrameStatus::Success,
+                        gas_used: FrameGasUsed { execution: 21_000, state: 0 },
+                        logs: vec![Log::default()],
+                    },
+                    FrameReceipt {
+                        status: FrameStatus::SkippedAtomicBatch,
+                        gas_used: FrameGasUsed::default(),
+                        logs: Vec::new(),
+                    },
+                ],
+            }
+            .into(),
+        );
+        let mut compact = Vec::new();
+
+        let len = envelope.to_compact(&mut compact);
+        let (decoded, remaining) = AlloyReceiptEnvelope::from_compact(&compact, len);
+
+        assert_eq!(compact.first(), Some(&EIP8141_COMPACT_IDENTIFIER));
+        assert_eq!(decoded, envelope);
+        assert!(remaining.is_empty());
+
+        let AlloyReceiptEnvelope::Eip8141(frame) = &envelope else { unreachable!() };
+        let mut expected = vec![0xff, 0x06];
+        expected.extend(alloy_rlp::encode(frame.payload()));
+        assert_eq!(compact, expected);
+        let mut direct = Vec::new();
+        assert_eq!(frame.to_compact(&mut direct), len);
+        assert_eq!(direct, compact);
+        direct.extend_from_slice(&[0xaa, 0xbb]);
+        let (decoded, remaining) = FrameReceiptEnvelope::from_compact(&direct, len);
+        assert_eq!(&decoded, frame);
+        assert_eq!(remaining, &[0xaa, 0xbb]);
     }
 }

@@ -18,6 +18,7 @@ reth-primitives-traits = { workspace = true, default-features = false }
 # ethereum
 alloy-primitives.workspace = true
 alloy-consensus.workspace = true
+alloy-eips.workspace = true
 alloy-rpc-types-eth.workspace = true
 
 # std
@@ -33,6 +34,7 @@ std = [
     "dep:thiserror",
     "alloy-primitives/std",
     "alloy-consensus/std",
+    "alloy-eips/std",
     "alloy-rpc-types-eth/std",
     "reth-primitives-traits/std",
     "thiserror/std",
