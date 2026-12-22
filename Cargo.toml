@@ -30,7 +30,7 @@ alloy-signer = { git = "https://github.com/Rimeeeeee/alloy", rev = "c0455bf16389
 alloy-genesis = { git = "https://github.com/Rimeeeeee/alloy", rev = "c0455bf16389f50c80c8e48e381cc19476c150f5", version = "2.9.0", default-features = false }
 alloy-eip7928 = { version = "0.4.10", default-features = false }
 
-evm2 = { git = "https://github.com/Rimeeeeee/evm2", rev = "765f38dc20f03e098a1b6ba53ea2f535c30a5656", default-features = false }
+evm2 = { git = "https://github.com/Rimeeeeee/evm2", rev = "ae07d2526843b61fb03ff4a3944d4f88086f282c", default-features = false }
 
 # misc
 bytes = { version = "1.11.1", default-features = false }
