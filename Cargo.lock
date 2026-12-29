@@ -1846,7 +1846,7 @@ dependencies = [
 [[package]]
 name = "evm2"
 version = "1.0.0"
-source = "git+https://github.com/Rimeeeeee/evm2?rev=2cc6f18d9f9a464786cc4bb30969d47101fd1b0d#2cc6f18d9f9a464786cc4bb30969d47101fd1b0d"
+source = "git+https://github.com/Rimeeeeee/evm2?rev=c94638eb75f22cec2189433cbfd2b74720455426#c94638eb75f22cec2189433cbfd2b74720455426"
 dependencies = [
  "alloy-consensus",
  "alloy-eip7928",
@@ -1886,7 +1886,7 @@ dependencies = [
 [[package]]
 name = "evm2-macros"
 version = "1.0.0"
-source = "git+https://github.com/Rimeeeeee/evm2?rev=2cc6f18d9f9a464786cc4bb30969d47101fd1b0d#2cc6f18d9f9a464786cc4bb30969d47101fd1b0d"
+source = "git+https://github.com/Rimeeeeee/evm2?rev=c94638eb75f22cec2189433cbfd2b74720455426#c94638eb75f22cec2189433cbfd2b74720455426"
 dependencies = [
  "proc-macro2",
  "quote",
