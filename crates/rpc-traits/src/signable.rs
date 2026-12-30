@@ -2,11 +2,11 @@ use core::{fmt::Debug, future::Future};
 
 use alloy_consensus::{EthereumTxEnvelope, SignableTransaction, TxEip4844, TypedTransaction};
 use alloy_eips::eip8141::{
-    protocol_proof_length, ProofClaim, PROOF_CLAIM_LENGTH, SECP256K1_SIGNATURE_LENGTH,
+    protocol_proof_length, ProofClaim, MIN_PROOF_CLAIM_LENGTH, SECP256K1_SIGNATURE_LENGTH,
     SECP256K1_VERIFIER,
 };
 use alloy_network::TxSigner;
-use alloy_primitives::{Sealable, Signature, B256};
+use alloy_primitives::{Sealable, Signature};
 use alloy_rpc_types_eth::TransactionRequest;
 
 /// Error for [`SignableTxRequest`] trait.
@@ -65,14 +65,14 @@ impl SignableTxRequest<EthereumTxEnvelope<TxEip4844>> for TransactionRequest {
                         "the node signer only generates secp256k1 witnesses",
                     ));
                 }
-                if claim.key != signer.address().into_word() || claim.msg != B256::ZERO {
+                if claim.key != signer.address().into_word().as_slice() || claim.msg != [0; 32] {
                     return Err(SignTxRequestError::UnsupportedFrameProof(
                         "secp256k1 placeholders must use the signing account and canonical message",
                     ));
                 }
                 if claim.proof.is_empty() {
                     let mut data = frame.data.to_vec();
-                    data.resize(PROOF_CLAIM_LENGTH + SECP256K1_SIGNATURE_LENGTH, 0);
+                    data.resize(MIN_PROOF_CLAIM_LENGTH + SECP256K1_SIGNATURE_LENGTH, 0);
                     frame.data = data.into();
                     resized = true;
                 }
@@ -92,7 +92,7 @@ impl SignableTxRequest<EthereumTxEnvelope<TxEip4844>> for TransactionRequest {
                 let TypedTransaction::Eip8141(frame_tx) = &mut tx else { unreachable!() };
                 for index in placeholders {
                     let mut data = frame_tx.frames[index].data.to_vec();
-                    let witness = &mut data[PROOF_CLAIM_LENGTH..];
+                    let witness = &mut data[MIN_PROOF_CLAIM_LENGTH..];
                     witness[0] = u8::from(signature.v());
                     witness[1..33].copy_from_slice(&signature.r().to_be_bytes::<32>());
                     witness[33..].copy_from_slice(&signature.s().to_be_bytes::<32>());
